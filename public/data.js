@@ -1,5 +1,5 @@
 // Données de Par Ici. Ce fichier est le seul à modifier pour mettre à jour les sorties.
-const UPDATED = '2026-11-27';
+const UPDATED = '2026-12-11';
 
 // Communes with GPS coordinates. Distances are computed from the viewer's position.
 const C = {
@@ -68,6 +68,7 @@ const SRC = {
   adams: ['Stereoboard, Bryan Adams à Nantes', 'https://www.stereoboard.com/bryan-adams-tickets/nantes/2026-12-01'],
   chatterton: ['Songkick, Feu! Chatterton au Zénith de Nantes', 'https://tickets.songkick.com/concerts/42777107-feu-chatterton-at-zenith-de-nantes-metropole'],
   superbus: ['Songkick, Superbus au Zénith de Nantes', 'https://songkick.com/fr/concerts/42846655-superbus-at-zenith-de-nantes-metropole'],
+  pagny27: ['Songkick, Florent Pagny au Zénith de Nantes', 'https://www.songkick.com/fr/concerts/42323906-florent-pagny-at-zenith-de-nantes-metropole'],
   noelClisson: ['Ville de Clisson, marché de Noël 2026', 'https://www.mairie-clisson.fr/ville-de-clisson/evenements-organises-par-la-ville/marche-de-noel'],
   noelVallet: ['Ville de Vallet, animations', 'https://www.vallet.fr/les-animations-de-la-ville/'],
   noelVignoble: ['Le Vignoble de Nantes Tourisme, marchés de Noël', 'https://www.visitnantesvineyard.com/what-to-do/agenda/major-events-and-highlights/christmas-markets-in-the-vignoble-nantais/'],
@@ -79,28 +80,17 @@ const SRC = {
   getClochers: ['Mairie de Gétigné, marché de Noël des 3 clochers', 'https://www.getigne.fr/sortir/agenda/event-844-marche-de-noel-des-3-clochers.html']
 };
 
-// Real events collected on 27 November 2026. d = date, to = last day of a multi-day event.
+// Real events collected on 11 December 2026. d = date, to = last day of a multi-day event.
 const EV = [
   // Cugand-la-Bernardière
   // Gétigné, Gorges, Clisson
   { cat: 'famille', t: 'Prix des Bébés Lecteurs', c: 'getigne', d: '2026-10-03', to: '2027-05-15', h: 'Aux heures d\'ouverture de la bibliothèque', p: 'À confirmer', kids: true, place: 'Bibliothèque des Changes', desc: 'Prix littéraire pour les tout-petits proposé par la bibliothèque des Changes : on lit les livres en lice et on vote.', s: 'getigne' },
-  { cat: 'expo', t: 'Garenne Lemot : Histoire d\'un jardin pittoresque', c: 'getigne', d: '2026-11-07', to: '2026-11-29', h: 'Visite guidée, horaire à confirmer', p: 'À confirmer', kids: true, place: 'Domaine de la Garenne Lemot', desc: 'Visite guidée du parc à l\'italienne créé par le sculpteur François Frédéric Lemot.', s: 'garenne' },
   { cat: 'expo', t: 'Le rêve italien de François Frédéric Lemot', c: 'getigne', d: '2026-10-20', to: '2026-12-31', h: 'Aux heures d\'ouverture du domaine', p: 'À confirmer', place: 'Maison du Jardinier, Domaine de la Garenne Lemot', desc: 'Exposition permanente de la Maison du Jardinier, ouverte de février à décembre. Le parc est en accès libre et gratuit.', s: 'garenne' },
-  { cat: 'concert', t: 'Bryan Adams', c: 'saintherblain', d: '2026-12-01', h: 'En soirée, horaire à confirmer', p: 'Voir la billetterie', place: 'Zénith Nantes Métropole', desc: 'Concert de la tournée Roll With The Punches.', s: 'adams' },
+  { cat: 'concert', t: 'Florent Pagny', c: 'saintherblain', d: '2027-01-11', h: 'Horaire à confirmer', p: 'Complet', place: 'Zénith Nantes Métropole', desc: 'Concert de la tournée La Suite du Retour, annoncé complet. Une seconde date suit le 12 janvier.', s: 'pagny27' },
   { cat: 'concert', t: 'Feu! Chatterton', c: 'saintherblain', d: '2026-12-15', h: 'Horaire à confirmer', p: 'Voir la billetterie', place: 'Zénith Nantes Métropole', desc: 'Concert de la tournée des Zénith. Certaines billetteries annoncent le 16 décembre : à vérifier avant d\'acheter.', s: 'chatterton' },
   { cat: 'concert', t: 'Superbus', c: 'saintherblain', d: '2026-12-16', h: 'Horaire à confirmer', p: 'Voir la billetterie', place: 'Zénith Nantes Métropole', desc: 'Concert au Zénith.', s: 'superbus' },
   { cat: 'marche', t: 'Marché de Noël de Clisson', c: 'clisson', d: '2026-12-12', to: '2026-12-13', h: 'Sam. 10h – 20h, dim. 10h – 19h', p: 'Entrée libre', kids: true, place: 'Halles, place du Minage et square Mathurin-Crucy', desc: 'Marché de Noël de la Ville sous les Halles médiévales, au pied du château. Second week-end les 19 et 20 décembre.', s: 'noelClisson' },
   { cat: 'marche', t: 'Marché de Noël de Clisson', c: 'clisson', d: '2026-12-19', to: '2026-12-20', h: 'Sam. 10h – 20h, dim. 10h – 19h', p: 'Entrée libre', kids: true, place: 'Halles, place du Minage et square Mathurin-Crucy', desc: 'Marché de Noël de la Ville sous les Halles médiévales, au pied du château.', s: 'noelClisson' },
-  { cat: 'concert', t: 'Concert de chants de Noël', c: 'getigne', d: '2026-11-29', h: '15h00', p: '8 € · gratuit moins de 10 ans', kids: true, place: 'Église Sainte-Radegonde', desc: 'La Chorale du Val de Sèvre chante Noël, avec la chorale Rouge Gorges de Sainte-Luce-sur-Loire, dans la belle acoustique de l\'église.', s: 'getChorale' },
-  { cat: 'famille', t: 'Atelier « empreinte végétale »', c: 'getigne', d: '2026-12-02', h: '10h30', p: 'Sur inscription', kids: true, place: 'Bibliothèque des Changes', desc: 'Pour les 6-10 ans : fabriquer des cartes ou suspensions de Noël avec des empreintes de feuilles. Inscription au 02 40 36 13 96.', s: 'getAtelier' },
-  { cat: 'famille', t: 'Gétigné fête Noël : les Petites Scènes de Noël', c: 'getigne', d: '2026-12-05', h: '18h00 – 22h00', p: 'À confirmer', kids: true, place: 'Départ devant la mairie', desc: 'Balade musicale aux flambeaux à 18h, fanfare Westompers Jazz Band et animations pour les enfants, spectacle de feu à 19h30, arrivée du Père Noël et feu d\'artifice à 20h. Restauration et bar sur place.', s: 'getNoel' },
-  { cat: 'marche', t: 'Gétigné fête Noël : marché de Noël', c: 'getigne', d: '2026-12-06', h: '10h00 – 18h00', p: 'À confirmer', kids: true, place: 'Gétigné, lieu à confirmer', desc: 'Marché de créateurs, rencontre avec le Père Noël de 10h à 12h, puis fanfare, spectacle de feu et son et lumière à 18h. Huîtres et muscadet dès 11h.', s: 'getNoel' },
-  { cat: 'famille', t: 'Super loto du Twirling', c: 'getigne', d: '2026-12-06', h: '14h00 (portes 12h30)', p: '3 € la carte · 7 € les 3 · 15 € les 7', place: 'Espace Bellevue, 30 rue du Pont-Jean-Vay', desc: 'Loto annuel du Twirling Bâton Toutes Joies : bon d\'achat de 500 €, Nintendo Switch, télévision… Bar et restauration sucrée.', s: 'getLoto' },
-  { cat: 'spectacle', t: 'Rendez-vous contes', c: 'getigne', d: '2026-12-09', h: '16h30 – 17h00', p: 'Sur inscription', kids: true, place: 'Bibliothèque des Changes', desc: 'Petits et grands écoutent des histoires à la bibliothèque. Inscription au 02 40 36 13 96.', s: 'getContes' },
-  { cat: 'marche', t: 'Marché de Noël des 3 clochers', c: 'getigne', d: '2026-12-09', h: '14h00 – 18h00', p: 'Entrée libre', kids: true, place: 'Résidence Les Trois Clochers', desc: 'Créations des résidents, artisans et producteurs locaux, animations pour les enfants et vin chaud.', s: 'getClochers' },
-  { cat: 'marche', t: 'Marché de Noël de Vallet', c: 'vallet', d: '2026-12-05', to: '2026-12-06', h: 'Horaire à confirmer', p: 'Entrée libre', kids: true, place: 'Boulevard Pusterle', desc: 'Marché de Noël de la ville de Vallet.', s: 'noelVallet' },
-  { cat: 'marche', t: 'Marché de Noël de l\'école Saint-Joseph', c: 'pallet', d: '2026-12-05', h: 'Horaire à confirmer', p: 'Entrée libre', kids: true, place: 'Salle polyvalente du Pallet', desc: 'Marché de Noël organisé par l\'école Saint-Joseph.', s: 'noelVignoble' },
-  { cat: 'expo', t: 'Château de Clisson : Au cœur de la forteresse', c: 'clisson', d: '2026-11-07', to: '2026-11-29', h: 'Sam. et dim. 14h30 et 16h00', p: '8 € · réduit 5 €', kids: true, place: 'Château de Clisson', desc: 'Visite guidée d\'une heure de la forteresse médiévale. Château ouvert du mercredi au dimanche, 14h – 17h30.', s: 'chateau' },
   // Montaigu-Vendée et alentours
   // Choletais et Haut-Bocage
   // Vers Nantes
