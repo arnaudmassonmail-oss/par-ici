@@ -1,4 +1,4 @@
-DATAtourisme: 395 événements à moins de 50 km (0 fiches sans date, 7 pages)
+DATAtourisme: 390 événements à moins de 50 km (0 fiches sans date, 7 pages)
 OpenAgenda: 60 agendas candidats
   Maison de la TERRE - Lantic (22): 2 événements lus, 0 à moins de 50 km
   Terres de Montaigu: 33 événements lus, 33 à moins de 50 km
@@ -7,11 +7,11 @@ OpenAgenda: 60 agendas candidats
   Conservatoire de Nantes: 16 événements lus, 16 à moins de 50 km
   Île de Nantes: 65 événements lus, 65 à moins de 50 km
   Sports à Nantes: 3 événements lus, 3 à moins de 50 km
-  Nantes Nord: 26 événements lus, 26 à moins de 50 km
   Muséum de la métropole de Nantes: 3 événements lus, 3 à moins de 50 km
   Nantes Sud: 17 événements lus, 17 à moins de 50 km
-  Bibliothèque municipale de Nantes: 39 événements lus, 39 à moins de 50 km
+  Nantes Nord: 26 événements lus, 26 à moins de 50 km
   Nantes Centre-ville: 37 événements lus, 37 à moins de 50 km
+  Bibliothèque municipale de Nantes: 39 événements lus, 39 à moins de 50 km
   Nantes Erdre: 22 événements lus, 22 à moins de 50 km
   Nantes Métropole: 596 événements lus, 596 à moins de 50 km
   Jour de Fête: 2 événements lus, 0 à moins de 50 km
@@ -30,9 +30,9 @@ Mairies : Gorges, 7 événements lus, 5 dans la période
 Mairies : Gétigné, 6 événements lus, 3 dans la période
 Mairies : 11 événements ajoutés, 28 déjà connus par OpenAgenda ou DATAtourisme
 Affiche Prix des Bébés Lecteurs → https://www.getigne.fr/media/2000-*-9999/bib-prix-bebe-agenda.png
-Images des sources manuelles : 2 sur 19 sorties (16 pages lues)
+Images des sources manuelles : 2 sur 8 sorties (7 pages lues)
 Cinéma Cinéma Montaigu-Vendée → page illisible https://www.ticketingcine.com/cine/P6AJ45EB.html
 Affiches de films : 0 sur 0
-Terminé : 1352 événements écrits dans public/auto.js (2026-12-11 → 2027-01-11).
-Par catégorie : {"expo":189,"sport":165,"cinema":63,"famille":313,"marche":202,"concert":144,"spectacle":276}
-Avec photo : 856 sur 1352
+Terminé : 1328 événements écrits dans public/auto.js (2026-12-11 → 2027-01-11).
+Par catégorie : {"expo":185,"sport":164,"cinema":62,"famille":297,"marche":178,"concert":143,"spectacle":275,"conference":24}
+Avec photo : 856 sur 1328
