@@ -195,6 +195,12 @@ dialog::backdrop { background: rgb(20 22 50 / .45); }
 .sheet-head h3 { margin: 2px 0 0; font-family: var(--font-display); font-size: 22px; font-weight: 600; line-height: 1.15; text-wrap: balance; }
 .sheet-body { padding: 18px 22px 22px; display: grid; gap: 12px; }
 .sheet-body p { margin: 0; }
+.propose label:not(.toggle) { display: grid; gap: 6px; font-weight: 800; font-size: 14px; }
+.propose .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.propose textarea { resize: vertical; font-weight: 600; font-family: inherit; }
+.propose .picked { font-weight: 800; color: var(--accent); }
+.propose .err { color: #c0392b; font-weight: 800; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .rows { display: grid; gap: 8px; font-weight: 700; }
 .rows div { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; }
 .rows svg { width: 18px; height: 18px; color: var(--muted); margin-top: 2px; }
@@ -228,6 +234,10 @@ dialog::backdrop { background: rgb(20 22 50 / .45); }
       <button class="pill dark" id="locate" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
         <span id="locName">Cugand</span>
+      </button>
+      <button class="pill soft" id="propose" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Proposer une sortie</span>
       </button>
       <a class="pill soft" id="updated" href="https://claude.ai/code/session_01EcVZPgTXZjzsUvP3KH8hjj" target="_blank" rel="noopener" title="Copie la demande et ouvre la discussion Claude">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg>
@@ -289,6 +299,7 @@ dialog::backdrop { background: rgb(20 22 50 / .45); }
 
 <script src="data.js"></script>
 <script src="auto.js"></script>
+<script src="proposals.js"></script>
 <script>
 (() => {
   const I = {
@@ -325,6 +336,14 @@ dialog::backdrop { background: rgb(20 22 50 / .45); }
     for (const w of A) if (B.has(w)) n++;
     return n > 0 && n / Math.min(A.size, B.size) >= 0.5;
   };
+  // Outings proposed by their organisers and approved (proposals.js) count as hand-made ones, anywhere in France.
+  if (typeof PROPOSALS !== 'undefined') PROPOSALS.forEach(p => {
+    const k = 'prop' + p.id;
+    C[k] = { n: p.commune, lat: p.lat, lon: p.lon };
+    SRC[k] = ['l\'organisateur (sortie proposée dans Par Ici)', p.link || ''];
+    EV.push({ cat: p.cat, t: p.t, c: k, d: p.d, ...(p.to ? { to: p.to } : {}), h: p.h || 'Horaire à confirmer', p: p.p || 'À confirmer',
+      ...(p.kids ? { kids: true } : {}), place: p.place, desc: p.desc, s: k, ...(p.img ? { img: p.img, imgL: p.img, credit: 'page de l\'organisateur' } : {}) });
+  });
   // Hand-made events as written in data.js; each merge starts again from a fresh copy.
   const MANUAL = EV.map(e => ({ ...e }));
   const MANUAL_FILMS = FILMS.map(f => ({ ...f })), MANUAL_CINEMAS = { ...CINEMAS };
@@ -679,7 +698,7 @@ dialog::backdrop { background: rgb(20 22 50 / .45); }
 
   // Detail sheet
   const sheet = $('#sheet');
-  const srcLine = k => `<p class="src">Source : <a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>. Vérifiez l'horaire auprès de l'organisateur avant de partir.</p>`;
+  const srcLine = k => `<p class="src">Source : ${SRC[k][1] ? `<a href="${esc(SRC[k][1])}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>` : esc(SRC[k][0])}. Vérifiez l'horaire auprès de l'organisateur avant de partir.</p>`;
   function openEvent(id) {
     const e = EV.find(x => x.id === id), c = C[e.c];
     const when = e.until > e.from ? `Du ${fmtShort(e.from)} au ${fmtShort(e.until)}` : fmtDay(e.from);
@@ -726,13 +745,62 @@ dialog::backdrop { background: rgb(20 22 50 / .45); }
       </div>`;
     sheet.showModal();
   }
+  // "Proposer une sortie": the organiser fills this in; the server turns it into a request checked before publication.
+  let propPick = null;
+  function openPropose() {
+    propPick = null;
+    const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    sheet.innerHTML = `<div class="sheet-head"><div class="badge-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div><div><span class="kicker">Proposer une sortie</span><h3 id="sheetTitle">Vous organisez un événement ?</h3></div></div>
+      <form class="sheet-body propose" id="propForm" novalidate>
+        <p class="src">Expo, concert, marché, spectacle… Présentez-la ici : elle est vérifiée avant de paraître dans Par Ici, pour tous ceux qui cherchent une sortie autour de chez eux. Tout ce que vous écrivez sera public.</p>
+        <label>Titre * <input class="search" name="t" maxlength="90" required></label>
+        <label>Catégorie * <select class="search" name="cat" required><option value="">Choisir…</option>${CATS.map(c => `<option value="${c.k}">${esc(c.n)}</option>`).join('')}</select></label>
+        <div class="row2"><label>Date * <input class="search" type="date" name="d" min="${today}" required></label><label>Jusqu'au <input class="search" type="date" name="to" min="${today}"></label></div>
+        <label>Horaire <input class="search" name="h" maxlength="60" placeholder="Ex. 14h – 18h"></label>
+        <label>Commune * <input id="propQ" class="search" type="search" placeholder="Ex. Clisson ou 44190" autocomplete="off"></label>
+        <div id="propRes" class="cats"></div>
+        <label>Lieu * <input class="search" name="place" maxlength="120" placeholder="Ex. Salle des fêtes, 3 rue de la Gare"></label>
+        <label>Prix <input class="search" name="p" maxlength="60" placeholder="Ex. Gratuit, 5 €"></label>
+        <label class="toggle"><span>Adaptée aux enfants</span><span class="switch"><input type="checkbox" name="kids"><span></span></span></label>
+        <label>Description * <textarea class="search" name="desc" rows="4" maxlength="600" required></textarea></label>
+        <label>Lien vers la page de l'événement <input class="search" type="url" name="link" maxlength="300" placeholder="https://…"></label>
+        <p class="src">L'image de cette page (son affiche) sera reprise sur la fiche.</p>
+        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="src" id="propMsg" role="status"></p>
+        <div class="sheet-actions"><button type="submit" class="btn primary">Envoyer ma sortie</button><button type="button" class="btn ghost" data-close>Annuler</button></div>
+      </form>`;
+    sheet.showModal();
+  }
+  sheet.addEventListener('submit', async ev => {
+    if (ev.target.id !== 'propForm') return;
+    ev.preventDefault();
+    const f = Object.fromEntries(new FormData(ev.target));
+    const msg = $('#propMsg');
+    const say = (t, err) => { msg.textContent = t; msg.className = err ? 'src err' : 'src'; };
+    if (!f.t || !f.cat || !f.d || !f.place || !f.desc) return say('Remplissez les champs marqués d\'une étoile.', true);
+    if (!propPick) return say('Choisissez la commune dans la liste proposée.', true);
+    const btn = ev.target.querySelector('[type=submit]');
+    btn.disabled = true;
+    say('Envoi…');
+    try {
+      const r = await fetch('/api/propose', { method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ ...f, kids: f.kids === 'on', commune: propPick.n, lat: propPick.lat, lon: propPick.lon }) });
+      const res = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(res.error || 'Envoi impossible pour le moment. Réessayez dans un moment.');
+      sheet.innerHTML = `<div class="sheet-head"><div class="badge-ic">${I.heart}</div><div><span class="kicker">Proposer une sortie</span><h3 id="sheetTitle">Merci !</h3></div></div>
+        <div class="sheet-body"><p>Votre sortie « ${esc(f.t)} » est bien envoyée. Elle apparaîtra dans Par Ici dès qu'elle aura été vérifiée.</p>
+        <div class="sheet-actions"><button type="button" class="btn primary" data-close>Fermer</button></div></div>`;
+    } catch (e) { btn.disabled = false; say(e.message, true); }
+  });
   let searchTimer, searchSeq = 0;
   sheet.addEventListener('input', ev => {
-    if (ev.target.id !== 'placeQ') return;
+    if (ev.target.id === 'propQ') propPick = null;
+    if (ev.target.id !== 'placeQ' && ev.target.id !== 'propQ') return;
+    const form = ev.target.id === 'propQ';
     const q = ev.target.value.trim();
     clearTimeout(searchTimer);
     searchTimer = setTimeout(async () => {
-      const box = $('#placeRes');
+      const box = $(form ? '#propRes' : '#placeRes');
       if (!box) return;
       if (q.length < 2) { box.innerHTML = ''; return; }
       const seq = ++searchSeq;
@@ -743,7 +811,7 @@ dialog::backdrop { background: rgb(20 22 50 / .45); }
         if (seq !== searchSeq) return;
         box.innerHTML = list.map(f => {
           const [lon, lat] = f.geometry.coordinates, pr = f.properties, name = pr.city || pr.name;
-          return `<button type="button" class="cat" data-geo="${lat},${lon}" data-name="${esc(name)}" style="padding:8px 14px">${esc(name)} <span class="n">${esc(pr.postcode || '')}</span></button>`;
+          return `<button type="button" class="cat" ${form ? 'data-pick' : 'data-geo'}="${lat},${lon}" data-name="${esc(name)}" style="padding:8px 14px">${esc(name)} <span class="n">${esc(pr.postcode || '')}</span></button>`;
         }).join('') || '<p class="src">Aucune commune trouvée.</p>';
       } catch { box.innerHTML = '<p class="src">Recherche impossible pour le moment.</p>'; }
     }, 250);
@@ -767,6 +835,14 @@ dialog::backdrop { background: rgb(20 22 50 / .45); }
     const b = ev.target.closest('[data-fav-sheet]');
     if (b) { toggleFav(b.dataset.favSheet); sheet.close(); return; }
     if (ev.target.closest('[data-gps]')) return locate(true);
+    const pick = ev.target.closest('[data-pick]');
+    if (pick) {
+      const [lat, lon] = pick.dataset.pick.split(',').map(Number);
+      propPick = { n: pick.dataset.name, lat, lon };
+      $('#propQ').value = pick.dataset.name;
+      $('#propRes').innerHTML = `<p class="src picked">Commune choisie : ${esc(pick.dataset.name)}</p>`;
+      return;
+    }
     const g = ev.target.closest('[data-geo]');
     if (g) { const [lat, lon] = g.dataset.geo.split(',').map(Number); sheet.close(); moveTo({ name: g.dataset.name, lat, lon, gps: false }); }
   });
@@ -796,6 +872,7 @@ dialog::backdrop { background: rgb(20 22 50 / .45); }
   const upd = new Date((typeof AUTO !== 'undefined' && AUTO.updated > UPDATED ? AUTO.updated : UPDATED) + 'T00:00');
   $('#updated span').textContent = 'Mis à jour le ' + upd.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
   $('#locate').addEventListener('click', openLocation);
+  $('#propose').addEventListener('click', openPropose);
   // The update itself is done by Claude: copy the request, then the link opens the conversation.
   const UPDATE_REQUEST = 'mets à jour les événements de par-ici';
   $('#updated').addEventListener('click', () => {

@@ -13,3 +13,5 @@ services:
         sync: false
       - key: TMDB_KEY
         sync: false
+      - key: GITHUB_TOKEN
+        sync: false
