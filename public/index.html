@@ -200,6 +200,8 @@ dialog::backdrop { background: rgb(20 22 50 / .45); }
 .propose textarea { resize: vertical; font-weight: 600; font-family: inherit; }
 .propose .picked { font-weight: 800; color: var(--accent); }
 .propose .err { color: #c0392b; font-weight: 800; }
+.maplink { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 60%, transparent); text-underline-offset: 3px; }
+.maplink.route { display: inline-block; margin-top: 6px; color: var(--accent); text-decoration: none; }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .rows { display: grid; gap: 8px; font-weight: 700; }
 .rows div { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; }
@@ -701,6 +703,9 @@ dialog::backdrop { background: rgb(20 22 50 / .45); }
   const srcLine = k => `<p class="src">Source : ${SRC[k][1] ? `<a href="${esc(SRC[k][1])}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>` : esc(SRC[k][0])}. Vérifiez l'horaire auprès de l'organisateur avant de partir.</p>`;
   function openEvent(id) {
     const e = EV.find(x => x.id === id), c = C[e.c];
+    // The place in Google Maps, and the way there from where the phone is (Maps uses the current position).
+    const placeText = !e.place || e.place === c.n || e.place.includes(c.n) ? (e.place || c.n) : `${e.place}, ${c.n}`;
+    const where = encodeURIComponent(placeText);
     const when = e.until > e.from ? `Du ${fmtShort(e.from)} au ${fmtShort(e.until)}` : fmtDay(e.from);
     const photo = photoOf(e);
     const v = illuVars(e);
@@ -713,7 +718,7 @@ dialog::backdrop { background: rgb(20 22 50 / .45); }
         <p>${esc(e.desc)}</p>
         <div class="rows">
           <div>${I.cal}<span>${esc(when)} · ${esc(e.h)}</span></div>
-          <div>${I.pin}<span>${esc(e.place)}, ${esc(c.n)} · à ${km(kmOf(e.c))}</span></div>
+          <div>${I.pin}<span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=${where}" target="_blank" rel="noopener">${esc(placeText)}</a> · à ${km(kmOf(e.c))}<br><a class="maplink route" href="https://www.google.com/maps/dir/?api=1&destination=${where}" target="_blank" rel="noopener">Itinéraire depuis ma position</a></span></div>
           <div>${I.euro}<span>${esc(e.p)}${e.kids ? ' · enfants bienvenus' : ''}</span></div>
         </div>
         ${photo ? `<p class="credit">${photo.credit}</p>` : ''}
