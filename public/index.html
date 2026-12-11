@@ -76,6 +76,8 @@ header .wrap { padding-block: 20px 22px; position: relative; z-index: 1; display
 .loc { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .pill { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px; font-weight: 800; font-size: 14px; border: 0; }
 .pill.dark { background: var(--sun-ink); color: var(--sun); }
+.pill .count { background: var(--sun-ink); color: var(--sun); border-radius: 999px; padding: 1px 8px; font-size: 12px; line-height: 1.5; }
+@media (max-width: 430px) { .pill { padding: 8px 12px; font-size: 13.5px; gap: 6px; } .loc { gap: 6px; } }
 .pill.soft { background: color-mix(in srgb, #fff 55%, transparent); color: var(--sun-ink); }
 .pill svg { width: 16px; height: 16px; flex: none; }
 a.pill { text-decoration: none; cursor: pointer; }
@@ -244,6 +246,10 @@ dialog::backdrop { background: rgb(20 22 50 / .45); }
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
         <span>Proposer une sortie</span>
       </button>
+      <button class="pill soft" id="favsBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20z"/></svg>
+        <span>Mes favoris</span><span class="count" id="favCount" hidden></span>
+      </button>
       <a class="pill soft" id="updated" href="https://claude.ai/code/session_01EcVZPgTXZjzsUvP3KH8hjj" target="_blank" rel="noopener" title="Copie la demande et ouvre la discussion Claude">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg>
         <span>Mis à jour le 19 oct.</span><b>· Mettre à jour</b>
@@ -392,6 +398,30 @@ dialog::backdrop { background: rgb(20 22 50 / .45); }
     }
     prepareDates();
     prepareFilms(cols.filter(col => col && col.CINEMAS && Object.keys(col.CINEMAS).length));
+    keepFavs();
+  }
+  // Favourite outings are kept as a copy, so they stay in "Mes favoris" when the position changes
+  // (the outings loaded are those around it), until they are over.
+  const favSnap = (() => { try { return JSON.parse(localStorage.getItem('parici.favEv') || '{}'); } catch { return {}; } })();
+  const saveSnap = () => { try { localStorage.setItem('parici.favEv', JSON.stringify(favSnap)); } catch {} };
+  function snapshot(e) {
+    const { id, from, until, ...rest } = e;
+    favSnap[id] = { e: rest, c: C[e.c], s: SRC[e.s] };
+  }
+  function keepFavs() {
+    // (Runs at start-up before `store` exists: read the saved favourites directly.)
+    const favs = (() => { try { return new Set(JSON.parse(localStorage.getItem('parici.favs') || '[]')); } catch { return new Set(); } })();
+    for (const e of EV) if (favs.has(e.id) && !favSnap[e.id]) snapshot(e);
+    for (const [id, f] of Object.entries(favSnap)) {
+      if (!favs.has(id) || offOf(f.e.to || f.e.d) < 0) { delete favSnap[id]; continue; }
+      if (EV.some(e => e.id === id)) continue;
+      const k = 'fav-' + id;
+      C[k] = f.c;
+      SRC[k] = f.s || ['Favori', ''];
+      const from = offOf(f.e.d);
+      EV.push({ ...f.e, c: k, s: k, id, from, until: f.e.to ? offOf(f.e.to) : from });
+    }
+    saveSnap();
   }
   // Films: the server's (AlloCiné, cinemas around the position) replace the hand-made ones of data.js.
   function prepareFilms(cols) {
@@ -700,6 +730,8 @@ dialog::backdrop { background: rgb(20 22 50 / .45); }
       : loading && !total ? `Recherche des sorties autour de <em>${esc(S.pos.name)}</em>…`
       : `<em>${total}</em> sortie${total > 1 ? 's' : ''} ${label}, à moins de ${S.dist} km`;
     $('#out').innerHTML = S.view === 'map' ? renderMap(events, films) : S.view === 'fav' ? renderFavs() : renderList(events, films);
+    $('#favCount').textContent = S.favs.size;
+    $('#favCount').hidden = !S.favs.size;
     save();
   }
 
@@ -883,7 +915,13 @@ dialog::backdrop { background: rgb(20 22 50 / .45); }
   });
 
   function toggleFav(id) {
-    if (S.favs.has(id)) { S.favs.delete(id); toast('Retiré des favoris'); } else { S.favs.add(id); toast('Ajouté aux favoris'); }
+    if (S.favs.has(id)) { S.favs.delete(id); delete favSnap[id]; toast('Retiré des favoris'); } else {
+      S.favs.add(id);
+      const e = EV.find(x => x.id === id);
+      if (e) snapshot(e);
+      toast('Ajouté aux favoris');
+    }
+    saveSnap();
     render();
   }
 
@@ -908,6 +946,7 @@ dialog::backdrop { background: rgb(20 22 50 / .45); }
   $('#updated span').textContent = 'Mis à jour le ' + upd.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
   $('#locate').addEventListener('click', openLocation);
   $('#propose').addEventListener('click', openPropose);
+  $('#favsBtn').addEventListener('click', () => { S.view = 'fav'; render(); $('.topbar').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   // The update itself is done by Claude: copy the request, then the link opens the conversation.
   const UPDATE_REQUEST = 'mets à jour les événements de par-ici';
   $('#updated').addEventListener('click', () => {
