@@ -712,9 +712,24 @@ dialog::backdrop { background: rgb(20 22 50 / .45); }
     </div>`;
   }
 
+  // The favourites that can be shown: outings not over yet, films showing nearby.
+  const favsShown = () => ({
+    evs: EV.filter(e => S.favs.has(e.id) && e.until >= 0).sort((x, y) => x.from - y.from),
+    fls: FILMS.filter(f => S.favs.has('f-' + f.id))
+  });
+  // Once the outings around the position are loaded, an outing favourite that is over, or that can no longer
+  // be found and has no copy kept, is forgotten: it could never show again.
+  function pruneFavs() {
+    if (loading || !loadedFor) return;
+    for (const id of [...S.favs]) {
+      if (id.startsWith('f-')) continue;
+      const e = EV.find(x => x.id === id);
+      if ((e && e.until < 0) || (!e && !favSnap[id])) { S.favs.delete(id); delete favSnap[id]; }
+    }
+    saveSnap();
+  }
   function renderFavs() {
-    const evs = EV.filter(e => S.favs.has(e.id) && e.until >= 0).sort((x, y) => x.from - y.from);
-    const fls = FILMS.filter(f => S.favs.has('f-' + f.id));
+    const { evs, fls } = favsShown();
     if (!evs.length && !fls.length) return emptyState('Pas encore de favoris', 'Touchez le cœur d\'une sortie pour la retrouver ici.');
     return `<div class="list two">${fls.map(filmCard).join('')}${evs.map(eventCard).join('')}</div>`;
   }
@@ -730,8 +745,10 @@ dialog::backdrop { background: rgb(20 22 50 / .45); }
       : loading && !total ? `Recherche des sorties autour de <em>${esc(S.pos.name)}</em>…`
       : `<em>${total}</em> sortie${total > 1 ? 's' : ''} ${label}, à moins de ${S.dist} km`;
     $('#out').innerHTML = S.view === 'map' ? renderMap(events, films) : S.view === 'fav' ? renderFavs() : renderList(events, films);
-    $('#favCount').textContent = S.favs.size;
-    $('#favCount').hidden = !S.favs.size;
+    pruneFavs();
+    const shown = favsShown(), n = shown.evs.length + shown.fls.length;
+    $('#favCount').textContent = n;
+    $('#favCount').hidden = !n;
     save();
   }
 
