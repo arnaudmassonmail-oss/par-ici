@@ -116,10 +116,42 @@ async function propose(req, res) {
   }
 }
 
+// "Ajouter à mon agenda": the outing as a calendar file. Opened from the phone, the calendar offers to add it.
+//   GET /agenda.ics?t=…&d=YYYY-MM-DD&to=…&h=14h – 18h&place=…&desc=…&url=…
+function agendaFile(q) {
+  const day = s => (/^\d{4}-\d{2}-\d{2}$/.test(s || '') ? s : '');
+  const t = String(q.get('t') || 'Sortie').slice(0, 120), d = day(q.get('d')), to = day(q.get('to'));
+  if (!d) return null;
+  const txt = s => String(s || '').slice(0, 800).replace(/\\/g, '\\\\').replace(/[,;]/g, m => '\\' + m).replace(/\r?\n/g, '\\n');
+  const compact = s => s.replace(/-/g, '');
+  const next = s => { const x = new Date(s + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); };
+  // "20h30", "14h – 18h": a timed event on a single day; otherwise whole days.
+  const m = String(q.get('h') || '').match(/(\d{1,2})\s*h\s*(\d{2})?(?:\s*(?:–|-|à)\s*(\d{1,2})\s*h\s*(\d{2})?)?/i);
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Par Ici//Sorties//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
+    `UID:${compact(d)}-${t.replace(/[^a-z0-9]/gi, '').slice(0, 40)}@par-ici`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`];
+  if (m && (!to || to === d)) {
+    const hm = (h, mn) => String(h).padStart(2, '0') + (mn || '00') + '00';
+    const end = m[3] ? hm(m[3], m[4]) : hm((+m[1] + 2) % 24, m[2]);
+    lines.push(`DTSTART:${compact(d)}T${hm(m[1], m[2])}`, `DTEND:${(m[3] ? +m[3] : +m[1] + 2) >= 24 || (m[3] && +m[3] < +m[1]) ? compact(next(d)) : compact(d)}T${end}`);
+  } else lines.push(`DTSTART;VALUE=DATE:${compact(d)}`, `DTEND;VALUE=DATE:${compact(next(to || d))}`);
+  const url = /^https?:\/\//.test(q.get('url') || '') ? q.get('url').slice(0, 500) : '';
+  lines.push(`SUMMARY:${txt(t)}`, `LOCATION:${txt(q.get('place'))}`,
+    `DESCRIPTION:${txt([q.get('h'), q.get('desc'), url && 'Dans Par Ici : ' + url].filter(Boolean).join('\n\n'))}`,
+    ...(url ? [`URL:${url}`] : []), 'END:VEVENT', 'END:VCALENDAR');
+  // Lines of at most 75 characters, continued with a space (calendar format).
+  return lines.map(l => l.match(/.{1,74}/g).join('\r\n ')).join('\r\n') + '\r\n';
+}
+
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.json': 'application/json' };
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
+  if (url.pathname === '/agenda.ics') {
+    const ics = agendaFile(url.searchParams);
+    if (!ics) { res.writeHead(400, { 'content-type': 'text/plain; charset=utf-8' }); return res.end('Date manquante'); }
+    res.writeHead(200, { 'content-type': 'text/calendar; charset=utf-8', 'content-disposition': 'inline; filename="sortie.ics"', 'cache-control': 'no-store' });
+    return res.end(ics);
+  }
   if (url.pathname === '/api/propose') {
     if (req.method !== 'POST') { res.writeHead(405); return res.end(); }
     return propose(req, res).catch(e => { console.error(e); if (!res.headersSent) { res.writeHead(500); res.end(); } });

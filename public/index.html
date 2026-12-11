@@ -508,7 +508,7 @@ dialog::backdrop { background: rgb(20 22 50 / .45); }
       applyCollections([AUTO_COL]);
       if (distKm(HOME.lat, HOME.lon) > 60) toast('Impossible de charger les sorties autour de ' + pos.name + '. Réessayez dans un moment.');
     } finally {
-      if (S.pos === pos) { loadedFor = cell; loading = false; render(); }
+      if (S.pos === pos) { loadedFor = cell; loading = false; render(); openShared(); }
     }
   }
   function moveTo(pos) {
@@ -718,9 +718,30 @@ dialog::backdrop { background: rgb(20 22 50 / .45); }
         </div>
         ${photo ? `<p class="credit">${photo.credit}</p>` : ''}
         ${srcLine(e.s)}
-        <div class="sheet-actions"><button type="button" class="btn primary" data-fav-sheet="${e.id}">${S.favs.has(e.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}</button><button type="button" class="btn ghost" data-close>Fermer</button></div>
+        <div class="sheet-actions"><button type="button" class="btn primary" data-fav-sheet="${e.id}">${S.favs.has(e.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}</button><button type="button" class="btn ghost" data-agenda="${e.id}">${I.cal.replace('<svg', '<svg width="17" height="17" style="vertical-align:-3px;margin-right:5px"')}Ajouter à mon agenda</button><button type="button" class="btn ghost" data-invite="${e.id}">${I.heart.replace('<svg', '<svg width="17" height="17" style="vertical-align:-3px;margin-right:5px"')}Inviter quelqu'un</button><button type="button" class="btn ghost" data-close>Fermer</button></div>
       </div>`;
     sheet.showModal();
+  }
+  // A link that opens Par Ici on this outing, around its place (for the person invited).
+  function linkTo(e) {
+    const c = C[e.c];
+    return `${location.origin}/?e=${encodeURIComponent(e.id)}&lat=${c.lat.toFixed(4)}&lon=${c.lon.toFixed(4)}&n=${encodeURIComponent(c.n)}`;
+  }
+  const isoOff = off => { const x = dateOf(off); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+  function addToAgenda(e) {
+    const q = new URLSearchParams({ t: e.t, d: isoOff(e.from), ...(e.until > e.from ? { to: isoOff(e.until) } : {}), h: e.h.replace(/^Plusieurs dates · /, ''),
+      place: `${e.place}, ${C[e.c].n}`, desc: e.desc, url: linkTo(e) });
+    location.href = '/agenda.ics?' + q;
+  }
+  async function invite(e) {
+    const when = e.until > e.from ? `du ${fmtShort(e.from)} au ${fmtShort(e.until)}` : fmtDay(e.from).toLowerCase();
+    const text = `${e.t} — ${when}, ${e.place}, ${C[e.c].n}. On y va ensemble ?`;
+    const url = linkTo(e);
+    try {
+      if (navigator.share) return await navigator.share({ title: e.t, text, url });
+      await navigator.clipboard.writeText(text + ' ' + url);
+      toast('Invitation copiée : collez-la dans un message.');
+    } catch (err) { if (err && err.name !== 'AbortError') toast('Partage impossible ici. Lien : ' + url); }
   }
   function openFilm(id) {
     const f = FILMS.find(x => x.id === id);
@@ -835,6 +856,10 @@ dialog::backdrop { background: rgb(20 22 50 / .45); }
     const b = ev.target.closest('[data-fav-sheet]');
     if (b) { toggleFav(b.dataset.favSheet); sheet.close(); return; }
     if (ev.target.closest('[data-gps]')) return locate(true);
+    const ag = ev.target.closest('[data-agenda]');
+    if (ag) return addToAgenda(EV.find(x => x.id === ag.dataset.agenda));
+    const inv = ev.target.closest('[data-invite]');
+    if (inv) return invite(EV.find(x => x.id === inv.dataset.invite));
     const pick = ev.target.closest('[data-pick]');
     if (pick) {
       const [lat, lon] = pick.dataset.pick.split(',').map(Number);
@@ -882,8 +907,21 @@ dialog::backdrop { background: rgb(20 22 50 / .45); }
     } catch { toast('Écrivez dans la discussion Claude : « ' + UPDATE_REQUEST + ' »'); }
   });
 
+  // A shared link (?e=…&lat=…&lon=…&n=…) opens the app around the outing's place, then the outing itself.
+  const shared = new URLSearchParams(location.search);
+  let sharedId = shared.get('e');
+  function openShared() {
+    if (!sharedId) return;
+    const e = EV.find(x => x.id === sharedId);
+    if (!e && loading) return;
+    sharedId = null;
+    if (e) openEvent(e.id); else toast('Cette sortie n\'est plus dans Par Ici : elle est peut-être passée.');
+  }
+  const sLat = +shared.get('lat'), sLon = +shared.get('lon');
+  if (sharedId) history.replaceState(null, '', location.pathname);
+  if (sharedId && sLat && sLon) S.pos = { name: shared.get('n') || 'Lieu de la sortie', lat: sLat, lon: sLon, gps: false };
   render();
-  if (S.pos.gps || !store.get('pos2', null)) locate(false);
+  if (!sharedId && (S.pos.gps || !store.get('pos2', null))) locate(false);
   loadAround();
 })();
 </script>
