@@ -9,24 +9,28 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = {'User-Agent': 'par-ici/1.0 (https://github.com/arnaudmassonmail-oss/par-ici)'}
-# Theme → search words (English gives Openverse far more results).
+# Theme → search words, tried in turn (English gives Openverse far more results).
 THEMES = {
-    'noel': 'christmas market night lights', 'halloween': 'halloween pumpkins', 'fete': 'festival confetti party',
-    'chorale': 'choir singing', 'jazz': 'jazz saxophone concert', 'rock': 'rock concert stage lights',
-    'classique': 'orchestra concert violin', 'fanfare': 'brass band street', 'danse': 'folk dance festival',
-    'cirque': 'circus performance', 'jeux': 'board game dice table', 'theatre': 'theatre stage actors',
-    'lecture': 'children books library reading', 'atelier': 'craft workshop hands', 'brocante': 'flea market stall',
-    'vin': 'wine tasting glasses', 'biere': 'craft beer glasses', 'huitres': 'oysters platter', 'crepes': 'crepes',
-    'producteurs': 'farmers market vegetables', 'repas': 'festive dinner table', 'course': 'running race runners',
-    'rando': 'hiking trail countryside', 'velo': 'cycling countryside road', 'piscine': 'swimming pool',
-    'patin': 'ice skating rink', 'foot': 'football match', 'basket': 'basketball game', 'handball': 'handball match',
-    'rugby': 'rugby match', 'tennis': 'tennis court', 'cheval': 'horse riding', 'peche': 'fishing river',
-    'photo': 'photography exhibition', 'peinture': 'art gallery paintings', 'champignons': 'mushrooms forest',
-    'nature': 'garden flowers', 'oiseaux': 'birds', 'ferme': 'farm goats', 'astronomie': 'night sky stars',
-    'chateau': 'medieval castle', 'conference': 'conference speaker audience', 'solidarite': 'charity volunteers',
-    'enfants': 'children playing outdoors', 'cinema': 'cinema theater seats', 'concert': 'concert crowd lights',
-    'expo': 'museum exhibition visitors', 'marche': 'market stalls town square', 'sport': 'sports stadium',
-    'spectacle': 'stage performance spotlight', 'famille': 'family picnic park'
+    'noel': ['christmas market', 'christmas lights', 'christmas decorations'], 'halloween': ['halloween pumpkins'],
+    'fete': ['party celebration', 'festival crowd', 'confetti'], 'chorale': ['choir', 'singers concert'],
+    'jazz': ['jazz', 'saxophone'], 'rock': ['rock concert'], 'classique': ['orchestra', 'violin concert', 'classical music'],
+    'fanfare': ['brass band', 'trumpet band'], 'danse': ['dancers', 'dance performance', 'ballroom dance'],
+    'cirque': ['circus'], 'jeux': ['board game', 'dice', 'playing cards'], 'theatre': ['theatre', 'theater stage', 'actors stage'],
+    'lecture': ['books', 'library', 'reading book'], 'atelier': ['crafts', 'handmade', 'workshop'],
+    'brocante': ['flea market', 'antiques', 'vintage market'], 'vin': ['wine tasting', 'wine glasses'], 'biere': ['craft beer'],
+    'huitres': ['oysters', 'seafood platter'], 'crepes': ['crepes'], 'producteurs': ['farmers market vegetables'],
+    'repas': ['dinner table', 'meal friends', 'food table'], 'course': ['running race', 'marathon', 'runners'],
+    'rando': ['hiking', 'hikers', 'trail walking'], 'velo': ['cycling', 'bicycle', 'cyclist'], 'piscine': ['swimming pool'],
+    'patin': ['ice skating'], 'foot': ['football match'], 'basket': ['basketball'], 'handball': ['handball', 'indoor sport'],
+    'rugby': ['rugby'], 'tennis': ['tennis'], 'cheval': ['horse riding'], 'peche': ['fishing river'],
+    'photo': ['photography exhibition', 'camera photographer'], 'peinture': ['art gallery paintings', 'painting artist'],
+    'champignons': ['mushrooms forest'], 'nature': ['garden flowers', 'nature landscape'], 'oiseaux': ['birds'],
+    'ferme': ['farm goats', 'farm animals'], 'astronomie': ['night sky stars'], 'chateau': ['medieval castle'],
+    'conference': ['conference', 'lecture hall', 'speaker audience'], 'solidarite': ['volunteers', 'charity'],
+    'enfants': ['children playing', 'kids outdoors'], 'cinema': ['cinema theater', 'movie theater'],
+    'concert': ['concert crowd', 'concert stage'], 'expo': ['museum', 'exhibition', 'art gallery visitors'],
+    'marche': ['street market', 'market stall', 'market'], 'sport': ['sports stadium', 'sport'],
+    'spectacle': ['stage performance', 'show stage lights'], 'famille': ['family park', 'family picnic']
 }
 PER_THEME = 8
 
@@ -42,11 +46,27 @@ def get(url, tries=3):
             time.sleep(3 * (i + 1))
 
 
-def search(q):
-    params = urllib.parse.urlencode({'q': q, 'license': 'cc0,pdm,by,by-sa', 'category': 'photograph', 'aspect_ratio': 'wide',
-                                     'size': 'large', 'mature': 'false', 'page_size': 20})
-    data = json.loads(get('https://api.openverse.org/v1/images/?' + params))
-    return [r for r in data.get('results', []) if (r.get('width') or 0) >= 1000]
+def search(queries, want):
+    """Wide photos of at least 1000 px, the strictest filters first, without duplicates."""
+    out, seen = [], set()
+    for strict in ({'size': 'large', 'aspect_ratio': 'wide'}, {'aspect_ratio': 'wide'}, {}):
+        for q in queries:
+            params = urllib.parse.urlencode({'q': q, 'license': 'cc0,pdm,by,by-sa', 'category': 'photograph', 'mature': 'false', 'page_size': 20, **strict})
+            try:
+                data = json.loads(get('https://api.openverse.org/v1/images/?' + params))
+            except Exception as e:
+                print(q, 'recherche impossible :', e)
+                continue
+            for r in data.get('results', []):
+                w, h = r.get('width') or 0, r.get('height') or 0
+                key = (w, h, r.get('creator'))
+                if w >= 1000 and w > h * 1.15 and r['id'] not in seen and key not in seen:
+                    seen.update([r['id'], key])
+                    out.append(r)
+            time.sleep(1)
+            if len(out) >= want:
+                return out[:want]
+    return out
 
 
 def candidates():
@@ -55,11 +75,7 @@ def candidates():
     found = {}
     font = ImageFont.load_default()
     for theme, q in THEMES.items():
-        try:
-            results = search(q)[:PER_THEME]
-        except Exception as e:
-            print(theme, 'recherche impossible :', e)
-            continue
+        results = search(q, PER_THEME)
         found[theme] = [{k: r.get(k) for k in ('id', 'url', 'title', 'creator', 'license', 'license_version', 'foreign_landing_url', 'width', 'height')} for r in results]
         sheet = Image.new('RGB', (4 * 320, 2 * 230), 'white')
         for i, r in enumerate(results):
