@@ -2,7 +2,7 @@
 #   python3 scripts/theme_photos.py candidates  → cherche des photos libres (Openverse) pour chaque thème et
 #       écrit des planches-contacts numérotées dans scripts/theme-candidates/ (pour les choisir à l'œil).
 #   python3 scripts/theme_photos.py build       → télécharge les photos retenues dans scripts/theme-choices.json,
-#       les recadre (1200 × 800) dans public/img/themes/ et écrit public/themes.js (fichiers et crédits).
+#       les recadre (1000 × 667, plus une vignette 240 × 160) dans public/img/themes/ et écrit public/themes.js (fichiers et crédits).
 # Lancé par .github/workflows/theme-photos.yml. Demande Pillow.
 import io, json, os, sys, time, urllib.parse, urllib.request
 from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -115,13 +115,15 @@ def build():
             except Exception as e:
                 print(theme, i, 'téléchargement impossible :', e)
                 continue
-            im = ImageOps.fit(im, (1200, 800))
+            im = ImageOps.fit(im, (1000, 667))
             name = f'{theme}-{n + 1}.jpg'
-            im.save(os.path.join(img_dir, name), quality=78, optimize=True, progressive=True)
+            im.save(os.path.join(img_dir, name), quality=74, optimize=True, progressive=True)
+            # A small copy for the list's thumbnails.
+            im.resize((240, 160), Image.LANCZOS).save(os.path.join(img_dir, f'{theme}-{n + 1}-s.jpg'), quality=72, optimize=True)
             lic = LICENSES.get(r.get('license'), (r.get('license') or '').upper())
             if r.get('license_version') and r.get('license') in ('by', 'by-sa'):
                 lic += ' ' + r['license_version']
-            themes.setdefault(theme, []).append({'f': 'img/themes/' + name, 'by': (r.get('creator') or 'auteur inconnu')[:60], 'lic': lic, 'src': r.get('foreign_landing_url') or ''})
+            themes.setdefault(theme, []).append({'f': 'img/themes/' + name, 's': 'img/themes/' + name.replace('.jpg', '-s.jpg'), 'by': (r.get('creator') or 'auteur inconnu')[:60], 'lic': lic, 'src': r.get('foreign_landing_url') or ''})
             print('gardée :', name)
     with open(os.path.join(ROOT, 'public/themes.js'), 'w') as f:
         f.write('// Photothèque des thèmes : photos libres (Openverse) choisies à la main, écrites par scripts/theme_photos.py.\n')
