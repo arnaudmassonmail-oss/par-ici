@@ -405,9 +405,9 @@ const THEME_PHOTOS = {
   {
    "f": "img/themes/producteurs-3.jpg",
    "s": "img/themes/producteurs-3-s.jpg",
-   "by": "auteur inconnu",
+   "by": "Travel Photographer",
    "lic": "CC0",
-   "src": "https://www.rawpixel.com/image/5919325/image-public-domain-plant-fruit"
+   "src": "https://stocksnap.io/photo/garden-vegetables-ALVG3YORUN"
   }
  ],
  "repas": [
