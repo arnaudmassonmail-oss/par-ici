@@ -1,0 +1,36 @@
+name: Photothèque des thèmes
+
+# mode "candidates": planches-contacts de photos libres par thème, à choisir à l'œil (scripts/theme-candidates/).
+# mode "build": les photos retenues dans scripts/theme-choices.json deviennent public/img/themes/ et public/themes.js.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: candidates ou build
+        default: candidates
+
+permissions:
+  contents: write
+
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - name: Photothèque
+        env:
+          MODE: ${{ github.event.inputs.mode }}
+        run: python3 scripts/theme_photos.py "$MODE"
+      - name: Publier
+        run: |
+          git config user.name "par-ici-bot"
+          git config user.email "par-ici-bot@users.noreply.github.com"
+          git add scripts/theme-candidates public/img/themes public/themes.js 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "Photothèque des thèmes"
+          git pull --rebase -q origin main
+          git push
