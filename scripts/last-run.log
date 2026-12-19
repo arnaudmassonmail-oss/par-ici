@@ -1,36 +1,36 @@
-DATAtourisme: 276 événements à moins de 50 km (0 fiches sans date, 7 pages)
+DATAtourisme: 253 événements à moins de 50 km (0 fiches sans date, 7 pages)
 OpenAgenda: 59 agendas candidats
   Terres de Montaigu: 24 événements lus, 24 à moins de 50 km
-  Conservatoire de Nantes: 10 événements lus, 10 à moins de 50 km
-  Île de Nantes: 51 événements lus, 51 à moins de 50 km
+  Conservatoire de Nantes: 9 événements lus, 9 à moins de 50 km
+  Île de Nantes: 44 événements lus, 44 à moins de 50 km
   Emmaus Terre - La Bricole Solidaire: 14 événements lus, 0 à moins de 50 km
   Archives de Nantes: 1 événements lus, 1 à moins de 50 km
+  Nantes Nord: 10 événements lus, 10 à moins de 50 km
   Sports à Nantes: 3 événements lus, 3 à moins de 50 km
-  Bibliothèque municipale de Nantes: 40 événements lus, 40 à moins de 50 km
-  Nantes Sud: 14 événements lus, 14 à moins de 50 km
-  Nantes Nord: 13 événements lus, 13 à moins de 50 km
   Musée d'arts de Nantes: 25 événements lus, 25 à moins de 50 km
-  Nantes Erdre: 18 événements lus, 18 à moins de 50 km
-  Nantes Métropole: 468 événements lus, 468 à moins de 50 km
+  Nantes Sud: 13 événements lus, 13 à moins de 50 km
+  Bibliothèque municipale de Nantes: 39 événements lus, 39 à moins de 50 km
+  Nantes Erdre: 17 événements lus, 17 à moins de 50 km
+  Nantes Métropole: 454 événements lus, 453 à moins de 50 km
   Jour de Fête: 1 événements lus, 0 à moins de 50 km
   Expositions Mode - BU de Cholet: 36 événements lus, 0 à moins de 50 km
-  Château d'Ardelay: 4 événements lus, 4 à moins de 50 km
   Saison Culturelle des Herbiers: 3 événements lus, 3 à moins de 50 km
-  RNCAP: 73 événements lus, 3 à moins de 50 km
+  Château d'Ardelay: 4 événements lus, 4 à moins de 50 km
+  RNCAP: 67 événements lus, 3 à moins de 50 km
   Bienvenue à la Ferme et Agri-tourisme par Chambres d'agriculture France: 11 événements lus, 0 à moins de 50 km
-  Agence C'est à Dire: 9 événements lus, 0 à moins de 50 km
-  Val de Loire en Loir-et-Cher: 52 événements lus, 0 à moins de 50 km
+  Agence C'est à Dire: 7 événements lus, 0 à moins de 50 km
+  Val de Loire en Loir-et-Cher: 50 événements lus, 0 à moins de 50 km
 DATAtourisme: écart de dates mesuré sur les événements communs → {"0":4}
 Doublons DATAtourisme retirés : 4
-Mairies : Terres de Montaigu, 60 événements lus, 25 dans la période
+Mairies : Terres de Montaigu, 59 événements lus, 24 dans la période
 Mairies : Boussay, 1 événements lus, 1 dans la période
 Mairies : Gorges, 6 événements lus, 5 dans la période
 Mairies : Gétigné, 0 événements lus, 0 dans la période
-Mairies : 7 événements ajoutés, 24 déjà connus par OpenAgenda ou DATAtourisme
+Mairies : 6 événements ajoutés, 24 déjà connus par OpenAgenda ou DATAtourisme
 Affiche Prix des Bébés Lecteurs → https://www.getigne.fr/media/2000-*-9999/bib-prix-bebe-agenda.png
 Images des sources manuelles : 2 sur 8 sorties (7 pages lues)
 Cinéma Cinéma Montaigu-Vendée → page illisible https://www.ticketingcine.com/cine/P6AJ45EB.html
 Affiches de films : 0 sur 0
-Terminé : 1005 événements écrits dans public/auto.js (2026-12-18 → 2027-01-18).
-Par catégorie : {"expo":141,"sport":117,"cinema":27,"famille":258,"marche":120,"spectacle":220,"concert":103,"conference":19}
-Avec photo : 655 sur 1005
+Terminé : 955 événements écrits dans public/auto.js (2026-12-19 → 2027-01-19).
+Par catégorie : {"expo":131,"sport":110,"famille":249,"marche":112,"spectacle":209,"concert":98,"cinema":27,"conference":19}
+Avec photo : 624 sur 955
